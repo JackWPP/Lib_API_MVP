@@ -41,13 +41,20 @@ if [ ! -d "venv" ]; then
 fi
 source venv/bin/activate
 pip install --upgrade pip
-pip install -r requirements.txt
+
+# 检查是否有可用的依赖，如果没有则安装基本依赖
+if ! python -c "import fastapi, uvicorn, pydantic, python_dotenv" 2>/dev/null; then
+    echo "安装基本依赖包..."
+    pip install fastapi uvicorn pydantic python-multipart python-dotenv --no-deps
+else
+    echo "依赖已存在，跳过安装"
+fi
 
 # 步骤 2: 配置环境变量
 print_step "配置环境变量..."
 if [ ! -f ".env" ]; then
-    cp .env.simple .env
-    print_message "已复制简化配置文件到 .env"
+    cp .env.example .env
+    print_message "已复制配置文件到 .env"
 
     # 询问用户端口配置
     echo ""
@@ -82,7 +89,7 @@ source venv/bin/activate
 export $(cat .env | grep -v '^#' | xargs)
 
 # 启动应用
-python main_simple.py
+python main.py
 EOF
 
 chmod +x start-simple.sh
@@ -101,7 +108,7 @@ source venv/bin/activate
 export $(cat .env | grep -v '^#' | xargs)
 
 # 启动应用 (后台运行)
-nohup python main_simple.py > librarian-api.log 2>&1 &
+nohup python main.py > librarian-api.log 2>&1 &
 
 # 记录 PID
 echo $! > librarian-api.pid

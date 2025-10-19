@@ -158,3 +158,9 @@ temp/
 uploads/
 
 CLAUDE.md
+simple-deploy.sh
+start-background.sh
+status.sh
+stop-service.sh
+test-deploy.sh
+deploy-test.sh
